@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: artscuisine
+      POSTGRES_PASSWORD: change_me
+      POSTGRES_DB: artscuisine
+      TZ: Africa/Tunis
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro   # schema.sql puis seed.sql au 1er démarrage
+volumes:
+  pgdata:
