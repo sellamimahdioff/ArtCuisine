@@ -43,10 +43,8 @@ Puis : **Admin → Paramètres** et mettre le vrai numéro WhatsApp (`216XXXXXXX
 docker compose down -v && docker compose up -d
 ```
 
-## Production
-- `cd web && npm run build` → servir `web/dist` (Vercel/Netlify) avec proxy `/api` vers l'API, ou même domaine.
-- API : définir `JWT_SECRET` (long, aléatoire), `DATABASE_URL`, `CORS_ORIGIN`, `NODE_ENV=production` ; HTTPS obligatoire (cookie `secure`).
-- Changer `POSTGRES_PASSWORD` dans `docker-compose.yml` et dans `DATABASE_URL`.
+## Production (Vercel + Supabase)
+Procédure complète pas à pas : **[DEPLOY.md](DEPLOY.md)**.
 
 ## Rôles admin
 - `owner` : tout. `assistant` : tableau de bord + commandes uniquement (`npm run create-admin -- email mdp assistant`).

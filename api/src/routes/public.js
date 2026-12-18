@@ -75,7 +75,7 @@ r.get('/images/:id(\\d+)', wrap(async (req, res) => {
   res.set({
     'Content-Type': img.mime,
     'Content-Length': img.bytes,
-    'Cache-Control': 'public, max-age=31536000, immutable', // une image ne change jamais (nouvel id si remplacée)
+    'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable', // une image ne change jamais (nouvel id si remplacée)
     'Cross-Origin-Resource-Policy': 'cross-origin',
     ETag: `"img-${req.params.id}"`,
   });

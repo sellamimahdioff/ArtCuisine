@@ -1,5 +1,7 @@
 import jwt from 'jsonwebtoken';
 
+if (process.env.NODE_ENV === 'production' && (process.env.JWT_SECRET || '').length < 24)
+  throw new Error('JWT_SECRET manquant ou trop court (24 caractères minimum) : définissez-le dans les variables d\'environnement.');
 const SECRET = process.env.JWT_SECRET || 'dev-secret';
 const COOKIE = 'ac_session';
 

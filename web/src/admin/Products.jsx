@@ -5,6 +5,20 @@ import { useToast } from '../components/ui';
 
 const kb = (n) => `${Math.round(n / 1024)} Ko`;
 
+// Réduit la photo dans le navigateur avant l'envoi (≤ 1600 px, WebP) : upload rapide en 4G
+// et requête toujours sous la limite de 4,5 Mo de Vercel.
+async function shrink(file) {
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/webp', 0.85));
+    return blob && blob.size < file.size ? blob : file;
+  } catch { return file; } // format non décodable par le navigateur : l'envoi tentera l'original
+}
+
 const empty = { id: null, category_id: '', slug: '', name_fr: '', name_ar: '', description_fr: '', description_ar: '', tags: '', lead_time_hours: 48, variants: '', images: [] };
 const slugify = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -52,7 +66,9 @@ export default function Products() {
     setUploading(true);
     for (const file of files.slice(0, Math.max(room, 0))) {
       try {
-        const res = await fetch('/api/admin/images', { method: 'POST', credentials: 'include', headers: { 'Content-Type': file.type || 'image/jpeg' }, body: file });
+        const body = await shrink(file);
+        if (body.size > 4_000_000) throw new Error('TOO_BIG');
+        const res = await fetch('/api/admin/images', { method: 'POST', credentials: 'include', headers: { 'Content-Type': body.type || 'image/jpeg' }, body });
         if (!res.ok) throw new Error();
         const img = await res.json();
         setEdit((x) => ({ ...x, images: [...x.images, img.url] }));
